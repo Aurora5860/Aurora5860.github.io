@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="免费开源软件下载站：办公、学习、设计剪辑、系统工具、影音娱乐软件合集，夸克、百度、UC、迅雷四网盘任选。" />
+<link rel="icon" href="data:," />
+<title>软件资源站 · 免费软件下载</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --surface:#ffffff; --surface-2:#eef2f9;
+    --ink:#16213a; --ink-2:#4a5875; --ink-3:#8492ad;
+    --line:#dde4f0; --brand:#2456d6; --brand-2:#0e9bb5;
+    --brand-soft:#e3ebfd; --ok:#0c8a5f; --warn:#b97909; --warn-soft:#fdf3e0;
+    --shadow:0 1px 2px rgba(22,33,58,.05),0 8px 24px -12px rgba(22,33,58,.16);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1220; --surface:#161e33; --surface-2:#1d2742;
+      --ink:#e9eefb; --ink-2:#a9b6d4; --ink-3:#72829f;
+      --line:#273356; --brand:#6f97ff; --brand-2:#3ec6dd;
+      --brand-soft:#1f2f5c; --ok:#3ecf9b; --warn:#f0b95a; --warn-soft:#3a2f16;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:
+      radial-gradient(720px 340px at 85% -60px, rgba(14,155,181,.28), transparent 65%),
+      radial-gradient(820px 420px at 8% -120px, rgba(36,86,214,.34), transparent 65%),
+      linear-gradient(160deg,#101d42 0%,#17306e 58%,#14507a 100%);
+    color:#eef3ff; padding:44px 0 40px;
+  }
+  .hero h1{margin:0;font-size:clamp(28px,5.4vw,44px);font-weight:900;letter-spacing:.01em;line-height:1.2}
+  .hero h1 .hl{color:#7fd8ea}
+  .hero p.lead{margin:12px 0 0;color:#b9c9ec;font-size:clamp(14px,2.4vw,16.5px);max-width:620px}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px}
+  .hero-stats div{font-size:13px;color:#9db4e2}
+  .hero-stats b{display:block;font-size:21px;color:#fff;font-weight:900;line-height:1.15}
+  .searchbar{
+    margin-top:26px;display:flex;align-items:center;gap:10px;
+    background:#fff;border-radius:14px;padding:6px 6px 6px 16px;max-width:640px;
+    box-shadow:0 14px 34px -12px rgba(4,12,36,.55);
+  }
+  .searchbar svg{flex:none;color:#8492ad}
+  .searchbar input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;color:#16213a;
+    font-size:16px;min-height:44px;
+  }
+  .searchbar input::placeholder{color:#9aa7c2}
+  .searchbar .clear{
+    flex:none;border:0;background:#eef2f9;color:#4a5875;border-radius:10px;
+    min-height:44px;padding:0 16px;font-weight:700;font-size:14px;display:none;
+  }
+  .searchbar .clear.show{display:block}
+  .hotwords{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#9db4e2}
+  .hotwords button{
+    border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#dbe7ff;
+    border-radius:999px;padding:6px 14px;min-height:36px;font-size:13px;
+  }
+  .hotwords button:active{background:rgba(255,255,255,.2)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:14px 0 12px;
+  }
+  .cats{display:flex;flex-wrap:wrap;gap:8px}
+  .cat{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+    border-radius:999px;padding:8px 16px;min-height:40px;font-size:14px;font-weight:500;
+    display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s,border-color .15s;
+  }
+  .cat .n{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .cat[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .cat[aria-pressed="true"] .n{color:rgba(255,255,255,.75)}
+  .toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .result-count{font-size:13.5px;color:var(--ink-3)}
+  .result-count b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sort{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3)}
+  .sort select{
+    border:1px solid var(--line);background:var(--surface);border-radius:10px;
+    min-height:40px;padding:0 10px;font-size:14px;color:var(--ink);
+  }
+
+  /* ---------- cards ---------- */
+  main{padding:26px 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+  @media (max-width:420px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:0;
+  }
+  .card-top{display:flex;gap:14px;align-items:flex-start}
+  .mono{
+    flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+    font-size:21px;font-weight:900;color:#fff;letter-spacing:.01em;
+  }
+  .card h2{margin:1px 0 3px;font-size:18.5px;font-weight:900;line-height:1.3}
+  .card .en{font-size:12.5px;color:var(--ink-3);font-weight:500}
+  .badge{
+    margin-left:auto;flex:none;font-size:12px;font-weight:700;color:var(--brand);
+    background:var(--brand-soft);border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  .card .desc{margin:13px 0 0;color:var(--ink-2);font-size:14.5px;flex:1}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:15px;padding-top:14px;
+    border-top:1px dashed var(--line);font-size:13px;color:var(--ink-3);
+  }
+  .meta span{display:inline-flex;align-items:center;gap:6px}
+  .meta svg{flex:none;opacity:.75}
+  .meta b{color:var(--ink-2);font-weight:500;font-variant-numeric:tabular-nums}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tags span{font-size:12px;color:var(--ink-3);background:var(--surface-2);border-radius:6px;padding:3px 9px}
+  .dl-btn{
+    margin-top:16px;width:100%;min-height:48px;border:0;border-radius:12px;
+    background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;
+    font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .dl-btn .chev{transition:transform .2s}
+  .dl-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .dl-btn:active{filter:brightness(.94)}
+
+  /* ---------- download panel ---------- */
+  .panel{display:none;margin-top:14px}
+  .panel.open{display:block}
+  .panel-tip{font-size:13px;color:var(--ink-3);margin:0 0 10px}
+  .drives{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:380px){.drives{grid-template-columns:1fr}}
+  .drive{
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--surface-2);
+    display:flex;flex-direction:column;gap:8px;min-width:0;
+  }
+  .drive-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+  .drive-name i{width:10px;height:10px;border-radius:50%;flex:none}
+  .drive .code{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .drive .code code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--ink-2);
+    background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 8px;letter-spacing:.06em;
+  }
+  .drive-actions{display:flex;gap:8px;margin-top:auto}
+  .drive-actions a,.drive-actions button,.drive-actions span{
+    flex:1;min-height:42px;border-radius:9px;font-size:12.5px;font-weight:700;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:0 4px;
+  }
+  .drive-actions a.go{background:var(--brand);border-color:var(--brand);color:#fff}
+  .drive-actions .pending{
+    background:var(--warn-soft);border-color:transparent;color:var(--warn);cursor:default;
+  }
+  .drive-actions button:disabled{opacity:.55;cursor:default}
+
+  .empty{
+    text-align:center;padding:64px 20px;color:var(--ink-3);
+    border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface);
+  }
+  .empty h3{margin:14px 0 6px;color:var(--ink-2);font-size:17px}
+  .empty p{margin:0;font-size:14px}
+  .empty button{
+    margin-top:18px;border:0;background:var(--brand);color:#fff;border-radius:10px;
+    min-height:44px;padding:0 22px;font-weight:700;font-size:14.5px;
+  }
+
+  /* ---------- steps / footer ---------- */
+  .steps{margin:40px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .steps h2{margin:0 0 18px;font-size:18px;font-weight:900}
+  .steps ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media (max-width:680px){.steps ol{grid-template-columns:1fr;gap:16px}}
+  .steps li{display:flex;gap:13px}
+  .steps .num{
+    flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-weight:900;font-size:15px;
+  }
+  .steps b{display:block;font-size:15px;margin-bottom:3px}
+  .steps p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  footer{padding:30px 0 44px;color:var(--ink-3);font-size:13px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+  footer p{margin:0;max-width:680px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#16213a;color:#fff;border-radius:11px;
+    padding:12px 20px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);
+    max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .dl-btn .chev,.toast,.cat{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>免费软件，<span class="hl">拿来就用</span></h1>
+    <p class="lead">办公、学习、设计剪辑、系统工具全类收录，全部为免费开源软件。每个资源提供夸克、百度、UC、迅雷四种网盘，哪个顺手用哪个。</p>
+    <div class="searchbar" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="搜索软件，如：办公、剪辑、压缩、背单词" autocomplete="off" aria-label="搜索软件">
+      <button class="clear" id="clearSearch" type="button">清除</button>
+    </div>
+    <div class="hotwords" id="hotwords"><span>热门：</span></div>
+    <div class="hero-stats">
+      <div><b id="statResources">–</b>个资源</div>
+      <div><b>7</b>大分类</div>
+      <div><b>4</b>种网盘任选</div>
+      <div><b>免费</b>开源软件</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <nav class="cats" id="cats" aria-label="按分类筛选"></nav>
+    <div class="toolbar-row">
+      <div class="result-count" id="resultCount" aria-live="polite"></div>
+      <label class="sort">排序
+        <select id="sort" aria-label="排序方式">
+          <option value="recommend">推荐优先</option>
+          <option value="newest">最新更新</option>
+          <option value="name">按名称</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="grid" id="grid" aria-label="软件资源列表"></section>
+  <div class="empty" id="empty" hidden>
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>
+    <h3>没找到这个软件</h3>
+    <p>换个关键词试试，或者看看全部资源。</p>
+    <button type="button" id="resetBtn">查看全部资源</button>
+  </div>
+
+  <section class="steps" aria-label="下载说明">
+    <h2>怎么下载</h2>
+    <ol>
+      <li><span class="num">1</span><div><b>找到软件</b><p>按分类逛，或者直接在上方搜索软件名、用途关键词。</p></div></li>
+      <li><span class="num">2</span><div><b>选一个网盘</b><p>点「下载」展开，夸克、百度、UC、迅雷任选其一，有提取码先点复制。</p></div></li>
+      <li><span class="num">3</span><div><b>转存后下载</b><p>打开分享链接，把文件转存到自己的网盘再下载，不容易丢。</p></div></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>本站收录的均为免费开源软件，版权归原作者所有，仅供学习交流使用。如链接失效或软件有新版本，欢迎反馈更新。</p>
+    <p>夸克 · 百度 · UC · 迅雷 四网盘同步更新</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================================================================
+   资源数据 —— 后续补网盘链接只改这里
+   ----------------------------------------------------------------
+   每个资源的 drives 里有四个网盘：
+     quark 夸克网盘 / baidu 百度网盘 / uc UC网盘 / xunlei 迅雷网盘
+   补链接的方法：把 url 的 "" 换成分享链接，code 填提取码（没有就留 ""）。
+   例： quark: { url: "https://pan.quark.cn/s/xxxx", code: "a1b2" }
+   url 留空的网盘在页面上显示「待上传」，填上后自动变成可点的下载按钮。
+   新增资源：照着任意一条复制一份，改名称、分类、简介即可。
+   分类只能填这七个：办公软件 / 学习工具 / 设计剪辑 / 系统工具 /
+                     影音娱乐 / 手机App / 资料合集
+   ================================================================ */
+var RESOURCES = [
+  {
+    id: "libreoffice",
+    name: "LibreOffice 办公套件",
+    en: "LibreOffice",
+    category: "办公软件",
+    desc: "免费替代 Office 的全套办公软件：文档、表格、演示、绘图一应俱全，兼容 Word、Excel、PPT 格式，学生和办公族都够用。",
+    size: "约 350 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux",
+    tags: ["文档", "表格", "PPT", "Office替代"],
+    recommend: true,
+    color: "#1f8a4c",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "vlc",
+    name: "VLC 万能播放器",
+    en: "VLC media player",
+    category: "影音娱乐",
+    desc: "几乎什么格式都能播的播放器：MP4、MKV、AVI、FLV 通吃，还能播损坏一半的视频，无广告、体积小，装机必备。",
+    size: "约 45 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux / 手机",
+    tags: ["视频播放", "万能解码", "无广告"],
+    recommend: true,
+    color: "#e67e22",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "gimp",
+    name: "GIMP 图像编辑",
+    en: "GIMP",
+    category: "设计剪辑",
+    desc: "免费的 PS 替代品：修图、抠图、做海报、画插画都能干，支持图层和 PSD 文件，功能强大到不像免费软件。",
+    size: "约 320 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux",
+    tags: ["修图", "抠图", "PS替代", "海报"],
+    recommend: false,
+    color: "#5b4a3f",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "obs",
+    name: "OBS 录屏直播",
+    en: "OBS Studio",
+    category: "设计剪辑",
+    desc: "主播和 UP 主都在用的录屏直播软件：录课、录游戏、开直播、做教程视频全靠它，画质清晰不带水印。",
+    size: "约 140 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux",
+    tags: ["录屏", "直播", "录课", "推流"],
+    recommend: true,
+    color: "#2b2f4a",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "7zip",
+    name: "7-Zip 压缩解压",
+    en: "7-Zip",
+    category: "系统工具",
+    desc: "小巧干净的压缩软件：ZIP、RAR、7z 等几十种格式都能解，压缩率还特别高，没有弹窗广告，装完就不用管它。",
+    size: "约 2 MB",
+    updated: "2026-12-16",
+    platform: "Windows / Linux",
+    tags: ["解压", "压缩", "RAR", "ZIP"],
+    recommend: false,
+    color: "#3a6ea5",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "anki",
+    name: "Anki 记忆卡片",
+    en: "Anki",
+    category: "学习工具",
+    desc: "用间隔重复法背单词、记知识点：考研、四六级、医学、法考都在用，卡片牌组可以自己做也能导入现成的。",
+    size: "约 200 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux / 手机",
+    tags: ["背单词", "考研", "四六级", "记忆"],
+    recommend: true,
+    color: "#2f7fd0",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "audacity",
+    name: "Audacity 音频编辑",
+    en: "Audacity",
+    category: "设计剪辑",
+    desc: "免费音频剪辑神器：剪播客、录配音、降噪、变调、拼音乐都能做，界面简单，新手十分钟上手。",
+    size: "约 20 MB",
+    updated: "2026-12-16",
+    platform: "Windows / macOS / Linux",
+    tags: ["音频剪辑", "录音", "降噪", "播客"],
+    recommend: false,
+    color: "#2563eb",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  },
+  {
+    id: "student-pack",
+    name: "大学生软件合集",
+    en: "Student Software Pack",
+    category: "资料合集",
+    desc: "为大学生打包的一整套免费软件：办公、笔记、思维导图、PDF 工具、播放器一次装齐，新电脑开荒不用到处找。",
+    size: "以合集为准",
+    updated: "2026-12-16",
+    platform: "Windows 为主",
+    tags: ["大学生", "合集", "装机必备", "开荒"],
+    recommend: true,
+    color: "#7c4dff",
+    drives: {
+      quark:  { url: "", code: "" },
+      baidu:  { url: "", code: "" },
+      uc:     { url: "", code: "" },
+      xunlei: { url: "", code: "" }
+    }
+  }
+];
+
+/* 网盘定义：顺序即页面上的展示顺序 */
+var DRIVES = [
+  { key: "quark",  name: "夸克网盘", color: "#6c5ce7" },
+  { key: "baidu",  name: "百度网盘", color: "#306eff" },
+  { key: "uc",     name: "UC网盘",   color: "#ff7a1a" },
+  { key: "xunlei", name: "迅雷网盘", color: "#1b9bd8" }
+];
+
+var CATEGORIES = ["全部", "办公软件", "学习工具", "设计剪辑", "系统工具", "影音娱乐", "手机App", "资料合集"];
+var HOTWORDS = ["办公", "剪辑", "背单词", "解压", "录屏", "大学生"];
+
+var state = { category: "全部", query: "", sort: "recommend", openId: null };
+
+var gridEl = document.getElementById("grid");
+var emptyEl = document.getElementById("empty");
+var catsEl = document.getElementById("cats");
+var searchEl = document.getElementById("search");
+var clearEl = document.getElementById("clearSearch");
+var countEl = document.getElementById("resultCount");
+var sortEl = document.getElementById("sort");
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+}
+
+function monogram(r) {
+  var letters = r.en.replace(/[^A-Za-z0-9]/g, "");
+  if (/^\d/.test(letters)) return letters.slice(0, 2);
+  return (letters.charAt(0) || r.name.charAt(0)).toUpperCase();
+}
+
+function driveHtml(r, d) {
+  var info = (r.drives && r.drives[d.key]) || { url: "", code: "" };
+  var url = (info.url || "").trim();
+  var code = (info.code || "").trim();
+  var codeHtml = code
+    ? '提取码 <code>' + esc(code) + '</code>'
+    : (url ? "无需提取码" : "提取码待补充");
+  var actionHtml;
+  if (url) {
+    actionHtml =
+      '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">打开下载</a>' +
+      (code
+        ? '<button type="button" data-copy="' + esc(code) + '">复制提取码</button>'
+        : "");
+  } else {
+    actionHtml =
+      '<span class="pending" aria-disabled="true">待上传</span>' +
+      '<button type="button" disabled>复制提取码</button>';
+  }
+  return '<div class="drive">' +
+    '<div class="drive-name"><i style="background:' + d.color + '"></i>' + esc(d.name) + '</div>' +
+    '<div class="code">' + codeHtml + '</div>' +
+    '<div class="drive-actions">' + actionHtml + '</div>' +
+  '</div>';
+}
+
+function cardHtml(r) {
+  var open = state.openId === r.id;
+  var readyCount = DRIVES.filter(function (d) {
+    var info = r.drives && r.drives[d.key];
+    return info && (info.url || "").trim();
+  }).length;
+  var panelTip = readyCount
+    ? "选一个你常用的网盘打开，转存到自己账号后再下载。"
+    : "四个网盘链接正在陆续上传，稍后再来看看。";
+  return '<article class="card">' +
+    '<div class="card-top">' +
+      '<div class="mono" style="background:' + esc(r.color || "#2456d6") + '" aria-hidden="true">' + esc(monogram(r)) + '</div>' +
+      '<div><h2>' + esc(r.name) + '</h2><div class="en">' + esc(r.en) + '</div></div>' +
+      '<span class="badge">' + esc(r.category) + '</span>' +
+    '</div>' +
+    '<p class="desc">' + esc(r.desc) + '</p>' +
+    '<div class="tags">' + (r.tags || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + '</div>' +
+    '<div class="meta">' +
+      '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>大小 <b>' + esc(r.size) + '</b></span>' +
+      '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>更新 <b>' + esc(r.updated) + '</b></span>' +
+      '<span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>' + esc(r.platform) + '</b></span>' +
+    '</div>' +
+    '<button type="button" class="dl-btn" data-toggle="' + esc(r.id) + '" aria-expanded="' + open + '">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' +
+      (open ? "收起下载" : "下载 · 四网盘任选") +
+      '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+    '</button>' +
+    '<div class="panel' + (open ? " open" : "") + '">' +
+      '<p class="panel-tip">' + panelTip + '</p>' +
+      '<div class="drives">' + DRIVES.map(function (d) { return driveHtml(r, d); }).join("") + '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function filtered() {
+  var q = state.query.trim().toLowerCase();
+  var list = RESOURCES.filter(function (r) {
+    if (state.category !== "全部" && r.category !== state.category) return false;
+    if (!q) return true;
+    var hay = [r.name, r.en, r.category, r.desc, r.platform].concat(r.tags || []).join(" ").toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  });
+  if (state.sort === "newest") {
+    list.sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)); });
+  } else if (state.sort === "name") {
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, "zh-CN"); });
+  } else {
+    list.sort(function (a, b) { return (b.recommend ? 1 : 0) - (a.recommend ? 1 : 0); });
+  }
+  return list;
+}
+
+function renderCats() {
+  catsEl.innerHTML = CATEGORIES.map(function (c) {
+    var n = c === "全部" ? RESOURCES.length
+      : RESOURCES.filter(function (r) { return r.category === c; }).length;
+    return '<button type="button" class="cat" data-cat="' + esc(c) + '" aria-pressed="' +
+      (state.category === c) + '">' + esc(c) + '<span class="n">' + n + '</span></button>';
+  }).join("");
+}
+
+function render() {
+  var list = filtered();
+  gridEl.innerHTML = list.map(cardHtml).join("");
+  gridEl.hidden = list.length === 0;
+  emptyEl.hidden = list.length !== 0;
+  var label = state.category === "全部" ? "全部资源" : state.category;
+  if (state.query.trim()) label += " · “" + state.query.trim() + "”";
+  countEl.innerHTML = label + "，共 <b>" + list.length + "</b> 个";
+  clearEl.classList.toggle("show", !!state.query);
+  renderCats();
+}
+
+catsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-cat]");
+  if (!btn) return;
+  state.category = btn.getAttribute("data-cat");
+  render();
+});
+
+searchEl.addEventListener("input", function () {
+  state.query = searchEl.value;
+  render();
+});
+
+clearEl.addEventListener("click", function () {
+  state.query = "";
+  searchEl.value = "";
+  render();
+  searchEl.focus();
+});
+
+sortEl.addEventListener("change", function () {
+  state.sort = sortEl.value;
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () {
+  state.category = "全部";
+  state.query = "";
+  searchEl.value = "";
+  render();
+});
+
+gridEl.addEventListener("click", function (e) {
+  var copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    var code = copyBtn.getAttribute("data-copy");
+    var done = function () { toast("提取码 " + code + " 已复制"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { toast("提取码是 " + code + "，请手动记一下"); });
+    } else {
+      toast("提取码是 " + code + "，请手动记一下");
+    }
+    return;
+  }
+  var toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    var id = toggle.getAttribute("data-toggle");
+    state.openId = state.openId === id ? null : id;
+    render();
+  }
+});
+
+var hotEl = document.getElementById("hotwords");
+HOTWORDS.forEach(function (w) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = w;
+  b.addEventListener("click", function () {
+    state.query = w;
+    searchEl.value = w;
+    render();
+    document.querySelector(".toolbar").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  hotEl.appendChild(b);
+});
+
+document.getElementById("statResources").textContent = RESOURCES.length;
+render();
+</script>
+</body>
+</html>
